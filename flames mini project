@@ -1,0 +1,126 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+void removeSpacesAndToLower(char *str) {
+    int i, j = 0;
+    char temp[100];
+
+    for (i = 0; str[i] != '\0'; i++) {
+        if (str[i] != ' ' && str[i] != '\n' && str[i] != '\t') {
+            temp[j++] = tolower((unsigned char)str[i]);
+        }
+    }
+    temp[j] = '\0';
+    strcpy(str, temp);
+}
+
+int getFlamesCount(char name1[], char name2[]) {
+    int freq1[26] = {0}, freq2[26] = {0};
+    int i, count = 0;
+
+    // Count frequency of letters in name1
+    for (i = 0; name1[i] != '\0'; i++) {
+        if (name1[i] >= 'a' && name1[i] <= 'z') {
+            freq1[name1[i] - 'a']++;
+        }
+    }
+
+    // Count frequency of letters in name2
+    for (i = 0; name2[i] != '\0'; i++) {
+        if (name2[i] >= 'a' && name2[i] <= 'z') {
+            freq2[name2[i] - 'a']++;
+        }
+    }
+
+    // Get total count of non-common letters
+    for (i = 0; i < 26; i++) {
+        int diff = freq1[i] - freq2[i];
+        if (diff < 0) diff = -diff;
+        count += diff;
+    }
+
+    return count;
+}
+
+char getFlamesResult(int count) {
+    char flames[] = "FLAMES";
+    int len = 6;
+    int index = 0;
+    int i, j;
+
+    // If count is 0, just return something neutral (here, we use 'S' for Siblings)
+    if (count == 0) {
+        return 'S';
+    }
+
+    // Elimination process
+    while (len > 1) {
+        // Position to remove
+        index = (index + count - 1) % len;
+
+        // Shift characters left from index
+        for (i = index; i < len - 1; i++) {
+            flames[i] = flames[i + 1];
+        }
+
+        len--;
+    }
+
+    return flames[0];
+}
+
+void printFlamesMeaning(char ch) {
+    switch (ch) {
+        case 'F':
+            printf("Result: F - Friends 💛\n");
+            break;
+        case 'L':
+            printf("Result: L - Love ❤️\n");
+            break;
+        case 'A':
+            printf("Result: A - Affection 💕\n");
+            break;
+        case 'M':
+            printf("Result: M - Marriage 💍\n");
+            break;
+        case 'E':
+            printf("Result: E - Enemies 😈\n");
+            break;
+        case 'S':
+            printf("Result: S - Siblings 🤗\n");
+            break;
+        default:
+            printf("Unknown result.\n");
+    }
+}
+
+int main() {
+    char name1[100], name2[100];
+    int count;
+    char result;
+
+    printf("===== FLAMES GAME IN C =====\n\n");
+
+    printf("Enter first name : ");
+    fgets(name1, sizeof(name1), stdin);
+
+    printf("Enter second name: ");
+    fgets(name2, sizeof(name2), stdin);
+
+    // Clean names: remove spaces and convert to lowercase
+    removeSpacesAndToLower(name1);
+    removeSpacesAndToLower(name2);
+
+    // Get total count of non-common letters
+    count = getFlamesCount(name1, name2);
+
+    // Get final FLAMES character
+    result = getFlamesResult(count);
+
+    // Print result with meaning
+    printf("\nFLAMES Count = %d\n", count);
+    printFlamesMeaning(result);
+
+    return 0;
+}
